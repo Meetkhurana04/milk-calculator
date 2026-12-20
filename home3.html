@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <!-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous"> -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <title class="title">Milk Cost Calculator</title>
+    <style>
+    body {
+        background-image: url("lightbg.jpg");
+    background-size: cover; /* This makes the background cover the entire page */
+    background-repeat: no-repeat; /* This prevents the background image from repeating */
+    background-attachment: fixed; /* This makes the background image fixed during scrolling */
+    background-position: center; /* This centers the background image */
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 20px;
+        /* background: linear-gradient(to right, #fbc7d4, #9796f0); */
+        color: #333;
+    }
+
+    h1 {
+        text-align: center;
+        color: #fff;
+    }
+
+    .button {
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 12px;
+        margin-top: 10px;
+        margin-bottom: 20px;
+        cursor: pointer;
+        border-radius: 5px;
+    }
+
+    .add-more-btn {
+        background-color: #4CAF50;
+    }
+
+    .save-btn {
+        background-color: #21afe3;
+        margin-right: 20px;
+    }
+
+    .modify-cost {
+        background-color: #07f76b;
+        color: #f6f2f2;
+        padding: 6px 10px;
+        font-size: 14px;
+        margin-bottom: 1px;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.7);
+        justify-content: center;
+        align-items: center;
+    }
+
+    .modal-content {
+        background-color: #fefefe;
+        padding: 20px;
+        border-radius: 10px;
+        max-width: 400px;
+        width: 100%;
+        text-align: center;
+    }
+
+    .close-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 20px;
+        cursor: pointer;
+    }
+
+    .close-btn-stylish {
+        background-color: #f44336;
+        color: #fff;
+        padding: 10px 15px;
+        font-size: 16px;
+    }
+
+    .close-btn-stylish:hover {
+        background-color: #d32f2f;
+    }
+
+    .add {
+        background-color: #07ba2b;
+        color: #fff;
+        padding: 10px 15px;
+        font-size: 16px;
+    }
+
+    #total {
+        font-size: 37px;
+        border-radius: 15px;
+        width: 100%;
+        height: 55px;
+        font-weight: bold;
+        color: white;
+        margin: 5px auto 10px;
+        background: rgba( 255, 255, 255, 0.3 );
+box-shadow: 0 8px 32px 0 rgba( 31, 38, 135, 0.37 );
+backdrop-filter: blur( 4.5px );
+-webkit-backdrop-filter: blur( 4.5px );
+border-radius: 10px;
+border: 1px solid rgba( 255, 255, 255, 0.18 );
+        text-align: center;
+        /* stays on top while scrolling quantities */
+        position: sticky;
+        top: 8px;
+        z-index: 50;
+        background: rgba( 255, 255, 255, 0.85 );
+    }
+
+    /* app feel: no blue tap flash, no text selection on labels/buttons, no bounce */
+    html {
+        overscroll-behavior: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, label, button, #total {
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    form {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+
+    label {
+        font-size: 26px;
+        font-weight: bold;
+        display: block;
+        margin: auto 0 10px;
+    }
+
+    input {
+        font-size: 45px;
+        width: calc(100% - 22px);
+        padding: 8px;
+        height: 55px;
+        margin-bottom: 10px;
+        border: 1px solid #ccc;
+        border-radius: 20px;
+        box-sizing: border-box;
+        display:block;
+        border: 3px solid currentColor;
+        padding: calc(var(--size-bezel) * 1.5) var(--size-bezel);
+        color: currentColor;
+        background: transparent;
+        border-radius: var(--size-radius);
+        transition: all 0.3s ease-in-out;
+    }
+    input:focus {
+  border-color: #5ab9ea; /* Light blue border */
+  background-color: #f0faff; /* Light blue background */
+  outline: none; /* Remove the default outline */
+  box-shadow: 0 0 10px rgba(90, 185, 234, 0.5); /* Soft blue shadow */
+  transform: scale(1.02); /* Slightly increase the size */
+}
+input::placeholder {
+  color: #999;
+  transition: color 0.3s ease-in-out;
+}
+
+/* Placeholder color change on focus */
+input:focus::placeholder {
+  color: #ccc; /* Lighten the placeholder text */
+}
+
+    .footer-section {
+        position:relative;
+         margin-left: 0;
+        margin-right: 0;
+        margin-bottom: -100px;
+        background: #151414;
+        margin-top: 50px; 
+       
+        width: 100%;
+        border-radius: 25px 25px 0 0;
+        
+    }
+
+    .footer-cta {
+        border-bottom: 1px solid #373636;
+    }
+
+    .single-cta i {
+        color: #ff5e14;
+        font-size: 30px;
+        float: left;
+        margin-top: 8px;
+    }
+
+    .cta-text {
+        padding-left: 15px;
+        display: inline-block;
+    }
+
+    .cta-text h4 {
+        color: #fff;
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    .cta-text span {
+        color: #757575;
+        font-size: 15px;
+    }
+
+    .footer-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .footer-pattern img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 330px;
+        background-size: cover;
+        background-position: 100% 100%;
+    }
+
+    .footer-logo {
+        margin-bottom: 30px;
+    }
+
+    .footer-logo img {
+        max-width: 200px;
+    }
+
+    .footer-text p {
+        margin-bottom: 14px;
+        font-size: 14px;
+        color: #7e7e7e;
+        line-height: 28px;
+    }
+ 
+    #imgg {
+            width: 1.5em;
+            height: 1.5em;
+            vertical-align: middle;
+            margin-right: 0.5em;
+        }
+    .pic{
+        
+           display: flex;
+           flex-direction: column;
+           justify-content: center;
+           /* align-items: center; */
+           /* place-items: center; */
+           margin-top: 10vh;
+           }
+           .framed{
+            height: 80%;
+            width:80%;
+            align-items: centre;
+            align-content: center;
+            margin-bottom:8vh;
+            margin-right:10%;
+            margin-left: 10%;
+           }
+
+           img.framed {
+  box-shadow:
+    -50px -50px 0 -40px tomato,
+    50px 50px 0 -40px rgb(130, 195, 232);
+}
+.info {
+    font-family: 'Google Sans', sans-serif;
+    background: #8e9eab;  /* fallback for old browsers */
+background: -webkit-linear-gradient(to right, #eef2f3, #8e9eab);  /* Chrome 10-25, Safari 5.1-6 */
+background: linear-gradient(to right, #eef2f3, #8e9eab); /* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
+
+    width:100%;
+    height: 11vh;
+    margin-top:2%;
+    background-color: blanchedalmond;
+    padding-top: 20px;
+    padding-bottom: 20px;
+    border-radius: 50px 0 50px 0;
+    color: #6c757d ;
+}
+  /* Custom styles for the modal */
+  .modal-content {
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+        .modal-header {
+            border-bottom: none;
+        }
+        .modal-footer {
+            border-top: none;
+        }
+
+        .modal-header {
+    border-bottom: none;
+    position: relative;
+}
+
+.modal-header .close {
+    position: absolute;
+    right: 15px;
+    top: 15px;
+}
+    #minus{
+    color:#dc3545;
+}
+#month{
+    color: #dc3545;
+}
+
+    .imgg {
+        width: 1.5em;
+        height: 1.5em;
+        vertical-align: middle;
+        margin-right: 0.5em;
+    }
+
+    .rate-name {
+        font-weight: bold;
+    }
+
+    .label-num {
+        font-weight: bold;
+    }
+
+    .rate-val {
+        font-weight: bold;
+        color: #0d6efd;
+    }
+
+    .rate-val.mrp {
+        color: #7b1fa2;
+    }
+
+    .row-edit {
+        margin-left: 8px;
+        background: #fff3cd;
+        border: 1px solid #ffc107;
+        border-radius: 10px;
+        width: 40px;
+        height: 36px;
+        font-size: 18px;
+        cursor: pointer;
+        vertical-align: middle;
+    }
+
+    .set-bar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 24px;
+    }
+
+    .set-bar select {
+        flex: 2;
+        min-width: 160px;
+        font-size: 18px;
+        font-weight: 700;
+        padding: 10px;
+        border-radius: 10px;
+        border: 2px solid #0d6efd;
+        background: #fff;
+    }
+
+    .set-bar button {
+        flex: 1;
+        padding: 10px;
+        font-weight: 700;
+    }
+
+    .popup .field-label {
+        font-size: 16px;
+        font-weight: 700;
+        text-align: left;
+        margin: 0 0 4px;
+    }
+
+    .popup input {
+        width: 100%;
+        height: auto;
+        font-size: 24px;
+        padding: 10px;
+        border: 2px solid #ccc;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        transform: none !important;
+    }
+
+    .popup-btns .btn-del {
+        background: #fbe9e7;
+        color: #d84315;
+    }
+
+    .overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        justify-content: center;
+        align-items: center;
+        z-index: 100;
+    }
+
+    .overlay.show {
+        display: flex;
+    }
+
+    .popup {
+        background: #fff;
+        padding: 20px;
+        border-radius: 16px;
+        max-width: 380px;
+        width: 92%;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        text-align: center;
+    }
+
+    .popup h3 {
+        margin: 0 0 12px;
+        font-size: 20px;
+    }
+
+    .icon-picker {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+    }
+
+    .icon-picker img {
+        width: 44px;
+        height: 44px;
+        padding: 6px;
+        border: 2px solid transparent;
+        border-radius: 10px;
+        cursor: pointer;
+        background: #f0faff;
+    }
+
+    .icon-picker img.selected {
+        border-color: #0d6efd;
+        background: #cfe6ff;
+    }
+
+    .popup-btns {
+        display: flex;
+        gap: 10px;
+    }
+
+    .popup-btns button {
+        flex: 1;
+        padding: 12px;
+        font-size: 15px;
+        font-weight: 700;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+
+    .popup-btns .btn-ok {
+        background: #07ba2b;
+        color: #fff;
+    }
+
+    .popup-btns .btn-cancel {
+        background: #eee;
+        color: #555;
+    }
+
+
+
+
+</style>
+</head>
+<body>
+    <h1>Milk Cost Calculator</h1>
+    <div id="total" style = "color : #6c757d; margin:30px 0px 30px 0px">Total : ₹0.00</div>
+
+    <div style="display:flex; gap:10px; margin-bottom:16px;">
+        <button id="addMoreBtn" class="btn btn-info" style="flex:1; padding:14px; font-size:16px; font-weight:700;">+ Add</button>
+        <button id="clearBtn" class="btn btn-warning" style="flex:1; padding:14px; font-size:16px; font-weight:700;">🔄 Clear</button>
+        <button id="shareBtn" class="btn btn-light" style="flex:1; padding:14px; font-size:16px; font-weight:700;"> Share</button>
+    </div>
+
+    <div class="set-bar">
+        <select id="setSelect" title="Rate list"></select>
+        <button id="newSetBtn" class="btn btn-success">+ New list</button>
+        <button id="delSetBtn" class="btn btn-outline-danger">🗑 List</button>
+    </div>
+
+    <form id="milkForm" onsubmit="return false"></form>
+
+    <div class="set-bar" style="margin-top:20px;">
+        <button id="backupBtn" class="btn btn-light">⬇ Backup</button>
+        <button id="restoreBtn" class="btn btn-light">⬆ Restore</button>
+        <input type="file" id="restoreFile" accept=".json" hidden>
+    </div>
+
+   <div id="itemOverlay" class="overlay">
+        <div class="popup">
+            <h3 id="itemTitle">Add Product</h3>
+            <p class="field-label">Naam</p>
+            <input type="text" id="itemName" placeholder="Product name (e.g. Ghee)">
+            <p class="field-label">Rate ₹ (jo bill me lagega)</p>
+            <input type="number" id="itemRate" inputmode="decimal" step="0.01" min="0">
+            <p class="field-label">MRP ₹</p>
+            <input type="number" id="itemMrp" inputmode="decimal" step="0.01" min="0">
+            <div class="icon-picker" id="iconPicker"></div>
+            <div class="popup-btns">
+                <button id="itemDel" class="btn-del">Delete</button>
+                <button id="itemCancel" class="btn-cancel">Cancel</button>
+                <button id="itemOk" class="btn-ok">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer-section" >
+        <div class="container">
+            <div class="footer-cta pt-5 pb-5">
+                <div class="row">
+                    <div class="col-xl-4 col-md-4 mb-30">
+                        <div class="single-cta">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <div class="cta-text">
+                                <h4>Find us</h4>
+                                <span>sector 104 , Gurgugram</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-4 col-md-4 mb-30">
+                        <div class="single-cta">
+                            <i class="fas fa-phone"></i>
+                            <div class="cta-text">
+                                <h4>Call us</h4>
+                                <span>80765**883</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-4 col-md-4 mb-30">
+                        <div class="single-cta">
+                            <i class="far fa-envelope-open"></i>
+                            <div class="cta-text">
+                                <h4>Mail us</h4>
+                                <span>meet14370@gmail.com</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+           
+    </footer>
+    
+    <script>
+        const STORE_KEY = 'milkProducts';
+        const ICONS = {
+            cow: 'cow-svgrepo-com.svg',
+            buffalo: 'water-buffalo-svgrepo-com.svg',
+            yogurt: 'yogurt-svgrepo-com.svg',
+            lassi: 'lassi.png',
+            bread: 'bread-svgrepo-com.svg',
+            cheese: 'cheese-wedge-svgrepo-com.svg'
+        };
+
+        const DEFAULT_PRODUCTS = [
+            { key: 'fullCream', name: 'Full Cream', label: '68', rate: '66.7', actual: '65.88', icon: 'cow' },
+            { key: 'toned', name: 'Toned Milk', label: '56', rate: '54.7', actual: '53.99', icon: 'cow' },
+            { key: 'buffalo', name: 'Buffalo Milk', label: '73', rate: '71', actual: '70.05', icon: 'buffalo' },
+            { key: 'doubleToned', name: 'Double Toned', label: '50', rate: '48.7', actual: '48.10', icon: 'cow' },
+            { key: 'CowMilk', name: 'Cow Milk', label: '58', rate: '56.7', actual: '55.46', icon: 'cow' },
+            { key: 'tenWala', name: '10 Wala Milk', label: '10', rate: '9', actual: '8.5', icon: 'cow' },
+            { key: 'twelveWala', name: '12 Wala Milk', label: '12', rate: '11', actual: '10.5', icon: 'cow' },
+            { key: 'badiDahi', name: 'Badi Dahi', label: '35', rate: '33', actual: '31.89', icon: 'yogurt' },
+            { key: 'chotiDahi', name: 'Choti Dahi', label: '19', rate: '18', actual: '17.29', icon: 'yogurt' },
+            { key: 'Dahicup', name: 'Dahi Cup Chota', label: '23', rate: '22', actual: '20.59', icon: 'yogurt' },
+            { key: 'Dahicupbda', name: 'Dahi Cup Bda', label: '45', rate: '43', actual: '40.28', icon: 'yogurt' },
+            { key: 'badiLassi', name: 'Badi Lassi 1kg', label: '30', rate: '29', actual: '28', icon: 'lassi' },
+            { key: 'chotilassi', name: 'Choti Lassi 1kg', label: '20', rate: '19', actual: '18.5', icon: 'lassi' },
+            { key: 'bread20Wala', name: 'Bread 20 Wala', label: '20', rate: '18', actual: '18', icon: 'bread' },
+            { key: 'bread45Wala', name: 'Bread 45 Wala', label: '45', rate: '40', actual: '40', icon: 'bread' },
+            { key: 'paneer', name: 'Paneer', label: '91', rate: '78', actual: '77', icon: 'cheese' },
+            { key: 'empty1', name: 'Bread 35 Wala', label: '35', rate: '30', actual: '30', icon: 'bread' },
+            { key: 'empty2', name: 'Bread 50 Wala', label: '50', rate: '45', actual: '45', icon: 'bread' }
+        ];
+
+        const DATA_KEY = 'milkRateLists';
+        const QTY_KEY = 'milkQtys';
+
+        let data = null;   // { active: id, sets: [{ id, name, products }] }
+        let qtys = {};
+        let counter = 0;
+        let selectedIcon = 'cow';
+        let editingKey = null; // null = adding new product
+
+        const $ = id => document.getElementById(id);
+        const milkForm = $('milkForm');
+        const totalDisplay = $('total');
+        const setSelect = $('setSelect');
+        const itemOverlay = $('itemOverlay');
+        const itemName = $('itemName');
+        const itemRate = $('itemRate');
+        const itemMrp = $('itemMrp');
+        const itemDel = $('itemDel');
+        const iconPicker = $('iconPicker');
+
+        function uid() { return 'p' + (++counter) + '-' + Date.now().toString(36); }
+        function esc(str) {
+            return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+        function today() { return new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); }
+        function freshData() {
+            const id = uid();
+            return { active: id, sets: [{ id, name: 'Rates ' + today(), products: DEFAULT_PRODUCTS.map(p => ({ ...p })) }] };
+        }
+        function validData(d) {
+            return d && Array.isArray(d.sets) && d.sets.length > 0 && d.sets.every(s => s.id && Array.isArray(s.products));
+        }
+
+        function load() {
+            try {
+                const raw = localStorage.getItem(DATA_KEY);
+                if (raw) { const d = JSON.parse(raw); if (validData(d)) data = d; }
+                if (!data) {
+                    // migrate rates edited in home.html
+                    const old = JSON.parse(localStorage.getItem('milkProducts') || 'null');
+                    data = freshData();
+                    if (Array.isArray(old) && old.length) data.sets[0].products = old;
+                }
+                qtys = JSON.parse(localStorage.getItem(QTY_KEY) || '{}') || {};
+            } catch (e) { data = data || freshData(); }
+            if (!data.sets.some(s => s.id === data.active)) data.active = data.sets[0].id;
+        }
+        function save() {
+            try {
+                localStorage.setItem(DATA_KEY, JSON.stringify(data));
+                localStorage.setItem(QTY_KEY, JSON.stringify(qtys));
+            } catch (e) { console.error('save failed', e); }
+        }
+
+        function activeSet() { return data.sets.find(s => s.id === data.active); }
+        function products() { return activeSet().products; }
+        function productByKey(key) { return products().find(p => p.key === key); }
+
+        function render() {
+            setSelect.innerHTML = data.sets.map(s =>
+                `<option value="${s.id}" ${s.id === data.active ? 'selected' : ''}>📋 ${esc(s.name)}</option>`).join('');
+            milkForm.innerHTML = products().map(p => `
+                <label for="${p.key}">
+                    <img class="imgg" src="${ICONS[p.icon] || ICONS.cow}" alt="">
+                    <span class="rate-name">${esc(p.name)}</span>
+                    (₹<span class="rate-val mrp">${esc(p.actual)}</span> =>
+                    <span class="rate-val">${esc(p.rate)}</span>)
+                    <button type="button" class="row-edit" data-key="${p.key}" title="Rate badlo">✏️</button>
+                </label>
+                <input type="number" inputmode="decimal" id="${p.key}" class="milkInput" data-key="${p.key}" value="${qtys[p.key] !== undefined ? esc(qtys[p.key]) : ''}">
+            `).join('');
+            updateTotal();
+        }
+
+        function lineItems() {
+            return products()
+                .map(p => ({ p, qty: parseFloat(qtys[p.key]) || 0 }))
+                .filter(x => x.qty > 0)
+                .map(x => ({ ...x, amount: x.qty * (parseFloat(x.p.rate) || 0) }));
+        }
+        function updateTotal() {
+            const total = lineItems().reduce((s, x) => s + x.amount, 0);
+            totalDisplay.textContent = `Total: ₹${total.toFixed(2)}`;
+        }
+
+        milkForm.addEventListener('input', (e) => {
+            const inp = e.target.closest('.milkInput');
+            if (!inp) return;
+            qtys[inp.dataset.key] = inp.value;
+            save();
+            updateTotal();
+        });
+
+        // ---- item editor (add + edit one product) ----
+        function buildIconPicker() {
+            iconPicker.innerHTML = Object.keys(ICONS).map(key =>
+                `<img src="${ICONS[key]}" data-icon="${key}" class="${key === selectedIcon ? 'selected' : ''}" title="${key}">`
+            ).join('');
+        }
+        iconPicker.addEventListener('click', (e) => {
+            const img = e.target.closest('img');
+            if (!img) return;
+            selectedIcon = img.dataset.icon;
+            buildIconPicker();
+        });
+
+        function openEditor(key) {
+            editingKey = key;
+            const p = key ? productByKey(key) : null;
+            $('itemTitle').textContent = p ? 'Rate badlo' : 'Add Product';
+            itemName.value = p ? p.name : '';
+            itemRate.value = p ? p.rate : '';
+            itemMrp.value = p ? p.actual : '';
+            selectedIcon = p ? p.icon : 'cow';
+            itemDel.hidden = !p;
+            buildIconPicker();
+            itemOverlay.classList.add('show');
+            (p ? itemRate : itemName).focus();
+            if (p) itemRate.select();
+        }
+        function closeEditor() { itemOverlay.classList.remove('show'); }
+
+        milkForm.addEventListener('click', (e) => {
+            const btn = e.target.closest('.row-edit');
+            if (btn) openEditor(btn.dataset.key);
+        });
+        $('addMoreBtn').addEventListener('click', () => openEditor(null));
+        $('itemCancel').addEventListener('click', closeEditor);
+        itemOverlay.addEventListener('click', (e) => { if (e.target === itemOverlay) closeEditor(); });
+        itemOverlay.addEventListener('keydown', (e) => { if (e.key === 'Enter') $('itemOk').click(); });
+
+        $('itemOk').addEventListener('click', () => {
+            const name = itemName.value.trim();
+            if (!name) { itemName.focus(); return; }
+            const rate = itemRate.value === '' ? '0' : itemRate.value;
+            const actual = itemMrp.value === '' ? rate : itemMrp.value;
+            if (editingKey) Object.assign(productByKey(editingKey), { name, rate, actual, icon: selectedIcon });
+            else products().push({ key: uid(), name, rate, actual, icon: selectedIcon });
+            save();
+            render();
+            closeEditor();
+        });
+        itemDel.addEventListener('click', () => {
+            if (!confirm('Yeh product delete karna hai?')) return;
+            activeSet().products = products().filter(p => p.key !== editingKey);
+            delete qtys[editingKey];
+            save();
+            render();
+            closeEditor();
+        });
+
+        // ---- rate lists ----
+        setSelect.addEventListener('change', () => { data.active = setSelect.value; save(); render(); });
+        $('newSetBtn').addEventListener('click', () => {
+            const name = (prompt('Nayi rate list ka naam (current list copy hogi):', 'Rates ' + today()) || '').trim();
+            if (!name) return;
+            const id = uid();
+            data.sets.push({ id, name, products: products().map(p => ({ ...p })) });
+            data.active = id;
+            save();
+            render();
+        });
+        $('delSetBtn').addEventListener('click', () => {
+            if (data.sets.length === 1) { alert('Kam se kam ek list chahiye.'); return; }
+            if (!confirm(`"${activeSet().name}" list delete karni hai?`)) return;
+            data.sets = data.sets.filter(s => s.id !== data.active);
+            data.active = data.sets[0].id;
+            save();
+            render();
+        });
+
+        // ---- clear / share ----
+        $('clearBtn').addEventListener('click', () => {
+            if (!confirm('Saari quantity clear karein?')) return;
+            qtys = {};
+            save();
+            render();
+        });
+        $('shareBtn').addEventListener('click', () => {
+            const items = lineItems();
+            if (items.length === 0) { alert('Kuch quantity daalo pehle!'); return; }
+            const total = items.reduce((s, x) => s + x.amount, 0);
+            const lines = items.map(x => `${x.p.name} : ${x.qty} x ₹${x.p.rate} = ₹${x.amount.toFixed(2)}`);
+            const msg = `📋 *Milk Order Summary* - ${today()}\n\n${lines.join('\n')}\n\nTotal     = ₹${total.toFixed(2)}`;
+            window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+        });
+
+        // ---- backup / restore (rates survive phone/browser change) ----
+        $('backupBtn').addEventListener('click', () => {
+            const filename = `milk-rates-${new Date().toISOString().slice(0, 10)}.json`;
+            // Android app: WebView can't download blobs, native side saves to Downloads
+            if (window.Android) { Android.saveBackup(JSON.stringify(data, null, 2), filename); return; }
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(a.href);
+        });
+        $('restoreBtn').addEventListener('click', () => $('restoreFile').click());
+        $('restoreFile').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            e.target.value = '';
+            if (!file) return;
+            try {
+                const d = JSON.parse(await file.text());
+                if (!validData(d)) throw new Error('bad file');
+                if (!confirm('Abhi wale saare rates is backup se replace ho jayenge. OK?')) return;
+                data = d;
+                if (!data.sets.some(s => s.id === data.active)) data.active = data.sets[0].id;
+                save();
+                render();
+            } catch (err) { alert('Yeh backup file sahi nahi hai.'); }
+        });
+
+        load();
+        render();
+    </script>
+    
+</body>
+</html>
